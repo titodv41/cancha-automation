@@ -7,6 +7,11 @@ The only post with real engagement so far (~40 likes per the owner; others near 
 3. **The club's own photo plus a collab invite** (@tampabayrowdies): the club appears to have accepted or reposted it, which put it in front of their fans.
 4. **An easy reaction:** "Who you got? Drop it in the comments."
 
+## Nov 30, 2026: speak to players, not clubs (second conclusions-only ranking)
+- **Top:** launch ad 01 "Find your team" (player-facing: a map of local clubs, "find your team near you").
+- **Weakest:** launch ad 05 "Clubs: post your opening" (club-facing).
+- **Read with Nov 23:** a useful lesson for players led last week, and a player-facing "find your team" leads this week; the two weakest were both narrow (a lineup app ad, a clubs-only ad). Lead with what a player gets; keep club recruiting to direct outreach rather than feed posts. Still two rankings, not proof.
+
 ## Nov 23, 2026: teach the skill, show Cancha last (first conclusions-only ranking)
 The insights job now prints a ranking without numbers (saves + shares + comments per person reached, posts 2-14 days old).
 - **Top:** the teaching Reel "How to receive like Rodri & Pedri" (a creator's skill clips, a useful lesson).
