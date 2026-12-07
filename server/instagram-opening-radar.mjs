@@ -33,3 +33,17 @@ export function nameMatches(club = '', ...texts) {
   const hay = texts.join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
   return words.every(w => hay.includes(w));
 }
+// Club feed (Dec 7): the latest public posts of each confirmed club account, shown on the club's page in the Cancha
+// app as a short excerpt with a link to the post. No images are copied; youth-program posts are left out (adults-only
+// app); a post is tagged 'match' or 'tryout' only from the club's own words.
+const MATCH = /\b(match\s?day|game\s?day|kick\s?-?off|full\s?-?time|final\s+score|vs\.?|v\.|derby|partido|jornada|resultado)\b/i;
+export function clubFeed(media = [], now = new Date(), maxAgeDays = 45, limit = 3) {
+  const cutoff = now.getTime() - maxAgeDays * 864e5;
+  return media.filter(m => m?.permalink && /^https:\/\/www\.instagram\.com\//.test(m.permalink) && Date.parse(m.timestamp) >= cutoff && !youth(m.caption))
+    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp))).slice(0, limit)
+    .map(m => {
+      const text = String(m.caption || '').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').trim();
+      return { permalink: m.permalink, postedAt: m.timestamp, kind: signals(m.caption).length ? 'tryout' : MATCH.test(m.caption || '') ? 'match' : 'post',
+        excerpt: text.length > 140 ? text.slice(0, 139).replace(/\s+\S*$/, '') + '…' : text };
+    });
+}

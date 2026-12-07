@@ -5,7 +5,7 @@ on:
     # 07:23 New York (EST), next to the website opening radar.
     - cron: '23 12 * * *'
 permissions:
-  contents: read
+  contents: write  # only to publish the public club-feed branch (one JSON file of links to public club posts)
 concurrency:
   group: instagram-opening-radar
   cancel-in-progress: false
@@ -24,6 +24,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CANCHA_GITHUB_STATE_KEY: ${{ secrets.CANCHA_GITHUB_STATE_KEY }}
+      - name: Publish the public club feed
+        # Links, dates and short excerpts of confirmed adult clubs' own public posts, for club pages in the app.
+        # A data-only branch, replaced on each run; nothing else in the repository is written.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          src="$PWD/private-data/instagram-opening-radar/club-feed.json"
+          node -e "const f=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if(typeof f.clubs!=='object') process.exit(1)" "$src"
+          dir="$(mktemp -d)"; cd "$dir"
+          git init -q -b club-feed
+          cp "$src" club-feed.json
+          git add club-feed.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Club feed $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" club-feed
       - uses: actions/upload-artifact@v4
         with:
           name: instagram-opening-radar
