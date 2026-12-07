@@ -45,3 +45,21 @@ test('an unconfirmed handle is used only when the account names the club (displa
   assert.equal(nameMatches('Florida Island United', 'FIU Panthers', 'Florida International'), false);
   assert.equal(nameMatches('Empire SC', '', ''), false, 'an empty profile never matches');
 });
+
+test('club feed: latest adult posts as links with short excerpts, tagged from the club\'s own words', async () => {
+  const { clubFeed } = await import('../server/instagram-opening-radar.mjs');
+  const now = new Date('2026-12-07T12:00:00Z');
+  const media = [
+    { permalink: 'https://www.instagram.com/p/a/', timestamp: '2026-12-06T10:00:00+0000', caption: 'MATCHDAY vs River Miami FC, 8 PM #upsl #miami' },
+    { permalink: 'https://www.instagram.com/p/b/', timestamp: '2026-12-05T10:00:00+0000', caption: 'Open tryouts this Saturday for our first team' },
+    { permalink: 'https://www.instagram.com/p/c/', timestamp: '2026-12-04T10:00:00+0000', caption: 'U-14 boys tryouts' },
+    { permalink: 'https://www.instagram.com/p/d/', timestamp: '2026-12-03T10:00:00+0000', caption: 'x'.repeat(300) },
+    { permalink: 'https://www.instagram.com/p/e/', timestamp: '2026-09-01T10:00:00+0000', caption: 'old news' },
+    { permalink: 'https://evil.example/p/f/', timestamp: '2026-12-06T11:00:00+0000', caption: 'not instagram' },
+  ];
+  const feed = clubFeed(media, now);
+  assert.deepEqual(feed.map(p => p.permalink), ['https://www.instagram.com/p/a/', 'https://www.instagram.com/p/b/', 'https://www.instagram.com/p/d/']);
+  assert.equal(feed[0].kind, 'match'); assert.equal(feed[1].kind, 'tryout'); assert.equal(feed[2].kind, 'post');
+  assert.equal(feed[0].excerpt, 'MATCHDAY vs River Miami FC, 8 PM');
+  assert.ok(feed[2].excerpt.length <= 141 && feed[2].excerpt.endsWith('…'));
+});
