@@ -281,7 +281,7 @@ export default function CanchaHome(){
   <section className="h15-sec" aria-labelledby="h15-how" style={{paddingTop:0}}><div className="h15-w">
    <div className="h15-head"><h2 id="h15-how">How it works</h2></div>
    <ol className="h15-steps">
-    <li><span className="h15-n">01</span><strong>Clubs near you</strong><p>Every club in Miami-Dade and Broward, on one map.</p><div className="h15-ui h15-mini">{clubs.slice(0,10).map((p:any)=><img key={p.id} src={p.image} alt="" loading="lazy"/>)}</div></li>
+    <li><span className="h15-n">01</span><strong>Clubs near you</strong><p>Clubs across Miami-Dade and Broward, on one map.</p><div className="h15-ui h15-mini">{clubs.slice(0,10).map((p:any)=><img key={p.id} src={p.image} alt="" loading="lazy"/>)}</div></li>
     <li><span className="h15-n">02</span><strong>See who's recruiting</strong><p>Open tryouts and open spots, straight from the clubs.</p><div className="h15-ui"><span className="h15-k" style={{color:'#9fb3ab',fontSize:15}}>We need</span><span className="big">A keeper</span><div className="r"><span>When</span><em>Sundays</em></div><div className="r"><span>Where</span><em>Doral</em></div></div></li>
     <li><span className="h15-n">03</span><strong>Ask to join, then chat</strong><p>The club says yes and you talk in the app. No phone numbers shared.</p><div className="h15-ui"><div className="h15-ok">✓ Accepted</div><div className="h15-bub them">Welcome! Sunday 8 AM, field 3.</div><div className="h15-bub me">I'm in. See you there.</div></div></li>
    </ol>
