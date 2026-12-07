@@ -36,14 +36,18 @@ export function nameMatches(club = '', ...texts) {
 // Club feed (Dec 7): the latest public posts of each confirmed club account, shown on the club's page in the Cancha
 // app as a short excerpt with a link to the post. No images are copied; youth-program posts are left out (adults-only
 // app); a post is tagged 'match' or 'tryout' only from the club's own words.
-const MATCH = /\b(match\s?day|game\s?day|kick\s?-?off|full\s?-?time|final\s+score|vs\.?|v\.|derby|partido|jornada|resultado)\b/i;
+const MATCH = /\b(match\s?day|full\s?-?time|final\s+score|vs\.?|final\s+del\s+partido|resultado\s+final)\b|🆚|\b\d{1,2}\s*[-–]\s*\d{1,2}\b|\d\uFE0F?\u20E3\s*[-–]\s*\d\uFE0F?\u20E3/i;
+// Posts about minors or kids' programs stay out of the adults-only app, even from clubs with an adult first team.
+const MINORS = /\b(1[0-7]|[5-9])[- ]?(year|yr)s?[- ]old\b|\blittle\s+(feet|ones|stars)\b|\bkids?\b|\bni[ñn][oa]s\b|\bpeque[ñn]/i;
 export function clubFeed(media = [], now = new Date(), maxAgeDays = 45, limit = 3) {
   const cutoff = now.getTime() - maxAgeDays * 864e5;
-  return media.filter(m => m?.permalink && /^https:\/\/www\.instagram\.com\//.test(m.permalink) && Date.parse(m.timestamp) >= cutoff && !youth(m.caption))
-    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp))).slice(0, limit)
+  return media.filter(m => m?.permalink && /^https:\/\/www\.instagram\.com\//.test(m.permalink) && Date.parse(m.timestamp) >= cutoff && !youth(m.caption) && !MINORS.test(m.caption || ''))
+    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)))
     .map(m => {
       const text = String(m.caption || '').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').trim();
       return { permalink: m.permalink, postedAt: m.timestamp, kind: signals(m.caption).length ? 'tryout' : MATCH.test(m.caption || '') ? 'match' : 'post',
         excerpt: text.length > 140 ? text.slice(0, 139).replace(/\s+\S*$/, '') + '…' : text };
-    });
+    })
+    // A post needs some words to be worth showing (not just an emoji).
+    .filter(p => (p.excerpt.match(/\p{L}/gu) || []).length >= 12).slice(0, limit);
 }

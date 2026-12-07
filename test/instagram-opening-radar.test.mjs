@@ -63,3 +63,16 @@ test('club feed: latest adult posts as links with short excerpts, tagged from th
   assert.equal(feed[0].excerpt, 'MATCHDAY vs River Miami FC, 8 PM');
   assert.ok(feed[2].excerpt.length <= 141 && feed[2].excerpt.endsWith('…'));
 });
+
+test('club feed: no posts about minors, no emoji-only posts, match only with a real match signal', async () => {
+  const { clubFeed } = await import('../server/instagram-opening-radar.mjs');
+  const now = new Date('2026-12-07T12:00:00Z'), at = d => `2026-12-0${d}T10:00:00+0000`, url = id => `https://www.instagram.com/p/${id}/`;
+  const feed = clubFeed([
+    { permalink: url('a'), timestamp: at(6), caption: 'Donato, a 17-year-old midfielder, is on trial abroad' },
+    { permalink: url('b'), timestamp: at(6), caption: '🥇' },
+    { permalink: url('c'), timestamp: at(5), caption: 'Great players aren’t made on game day. Hard work every session.' },
+    { permalink: url('d'), timestamp: at(4), caption: 'FULLTIME Miami United FC 3 - 1 Miami FC U20. Season closed with a win' },
+    { permalink: url('e'), timestamp: at(3), caption: 'Little feet, big dreams at our Saturday school' },
+  ], now);
+  assert.deepEqual(feed.map(p => [p.permalink.split('/')[4], p.kind]), [['c', 'post'], ['d', 'match']]);
+});

@@ -29,7 +29,7 @@ async function read(entry, kind) {
     const hits = kind === 'league' ? [] : candidates({ club: entry.club || bd.name || entry.handle, handle: entry.handle }, media);
     if (kind !== 'club') for (const m of media) for (const h of mentions(m.caption)) if (!seen.has(h)) mentioned.set(h, (mentioned.get(h) || 0) + 1);
     found.push(...hits);
-    if (kind === 'club' && entry.region !== 'Central Florida') { const posts = clubFeed(media); if (posts.length) feed[entry.handle] = posts; }
+    if (kind === 'club' && entry.region !== 'Central Florida' && entry.feed !== false) { const posts = clubFeed(media); if (posts.length) feed[entry.handle] = posts; }
     accounts.push({ handle: entry.handle, kind, status: 'read', name: bd.name || '', bio: String(bd.biography || '').slice(0, 200), posts: media.length, candidates: hits.length });
   } catch { accounts.push({ handle: entry.handle, kind, status: 'request failed' }); }
   await new Promise(r => setTimeout(r, 1200));
