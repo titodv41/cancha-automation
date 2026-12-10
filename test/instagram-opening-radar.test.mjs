@@ -76,3 +76,11 @@ test('club feed: no posts about minors, no emoji-only posts, match only with a r
   ], now);
   assert.deepEqual(feed.map(p => [p.permalink.split('/')[4], p.kind]), [['c', 'post'], ['d', 'match']]);
 });
+
+test('club feed captions drop tagged usernames, links and spacer dots but keep scores and sentences', async () => {
+  const { cleanCaption } = await import('../server/instagram-opening-radar.mjs');
+  assert.equal(cleanCaption('2 ⚽️ = Perfect Comeback 🙌 . . _juanmunera . . vinny11610 📸 #upsl'), '2 ⚽️ = Perfect Comeback 🙌 📸');
+  assert.equal(cleanCaption('Thank you, best_quality_concrete , for believing @club.x'), 'Thank you, for believing');
+  assert.equal(cleanCaption('Caímos 3-4 en penales. Kickoff 8pm vs U20.'), 'Caímos 3-4 en penales. Kickoff 8pm vs U20.');
+  assert.equal(cleanCaption('youtube.com/miamisportingtv'), '');
+});

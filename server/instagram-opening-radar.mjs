@@ -39,12 +39,19 @@ export function nameMatches(club = '', ...texts) {
 const MATCH = /\b(match\s?day|full\s?-?time|final\s+score|vs\.?|final\s+del\s+partido|resultado\s+final)\b|🆚|\b\d{1,2}\s*[-–]\s*\d{1,2}\b|\d\uFE0F?\u20E3\s*[-–]\s*\d\uFE0F?\u20E3/i;
 // Posts about minors or kids' programs stay out of the adults-only app, even from clubs with an adult first team.
 const MINORS = /\b(1[0-7]|[5-9])[- ]?(year|yr)s?[- ]old\b|\blittle\s+(feet|ones|stars)\b|\bkids?\b|\bni[ñn][oa]s\b|\bpeque[ñn]/i;
+// Excerpt text: no hashtags, @mentions, bare usernames or links (tagged players, photographers, sponsors' handles), and no
+// '. .' spacer lines. A bare username is a lowercase token with a letter plus a digit, '_', '.' or '/' (vinny11610, soto.iso).
+export function cleanCaption(caption = '') {
+  return String(caption || '').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/@[\w.]+/g, '')
+    .split(/\s+/).filter(w => { const t = w.replace(/[.,!?:;]+$/, ''); return !/^(?=[a-z0-9_./:-]*[a-z])(?=.*[\d_./])[a-z0-9_./:-]+$/.test(t) || /^\d{1,2}(am|pm)$/.test(t); }).join(' ')
+    .replace(/(^|\s)[.·•](?=\s|$)/g, ' ').replace(/\s+([,.!?])/g, '$1').replace(/([,.!?])[,.]+/g, '$1').replace(/\s+/g, ' ').trim();
+}
 export function clubFeed(media = [], now = new Date(), maxAgeDays = 45, limit = 3) {
   const cutoff = now.getTime() - maxAgeDays * 864e5;
   return media.filter(m => m?.permalink && /^https:\/\/www\.instagram\.com\//.test(m.permalink) && Date.parse(m.timestamp) >= cutoff && !youth(m.caption) && !MINORS.test(m.caption || ''))
     .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)))
     .map(m => {
-      const text = String(m.caption || '').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').trim();
+      const text = cleanCaption(m.caption);
       return { permalink: m.permalink, postedAt: m.timestamp, kind: signals(m.caption).length ? 'tryout' : MATCH.test(m.caption || '') ? 'match' : 'post',
         excerpt: text.length > 140 ? text.slice(0, 139).replace(/\s+\S*$/, '') + '…' : text };
     })
