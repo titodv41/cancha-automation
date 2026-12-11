@@ -120,6 +120,9 @@ export function HowItWorks(){
   <li className="ch10-step"><span className="ch10-n" aria-hidden="true">3</span><span className="ch10-ic"><Icon name="club" size={26}/></span><h3>Contact the club</h3><p>Use the club’s own site to confirm spaces, prices and how to join.</p><a className="ch10-go" href="/florida-soccer-pathway">Know the dates first →</a></li>
  </ol></div></section>
 }
+// The visitor's calendar date (YYYY-MM-DD). toISOString() is UTC and turned the day over at 7-8 PM in Miami, hiding a
+// listing early on its last day (Dec 11).
+const localDay=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
 // <waitlist> "Find me a team" (owner, Nov 21: demand test; app migration 0008, intent 'team' + position + level, matched by hand). Was the app waitlist (owner, Nov 4: email, area, role). English first; Spanish only when the visitor taps the switch (owner, Nov 5). Rows go to the app's Supabase table, which accepts inserts only
 // (no one can read it back through the API). The publishable key is public by design; RLS is the guard. Nothing is logged.
 const WAITLIST={url:'https://ipyaljmbumgvnpkjnbag.supabase.co/rest/v1/waitlist',key:'sb_publishable_XGeHJnRGPPVyrLQYwTAeKg_hwxBC5ps'}
@@ -147,7 +150,7 @@ function AppWaitlist(){
   try{const r=await fetch(WAITLIST.url,{method:'POST',headers:{apikey:WAITLIST.key,Authorization:'Bearer '+WAITLIST.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});setState(r.ok?'done':'fail')}catch{setState('fail')}}
  return <section className="ch11-app" id="app" aria-labelledby="app-waitlist-title" lang={lang}><CanchaStyle css={waitlistCss}/><div className="cv-wrap ch11-grid">
   <div><div className="ch11-kicker"><span>{t.kicker}</span><button type="button" onClick={()=>setLang(lang==='es'?'en':'es')}>{t.switch}</button></div><h2 id="app-waitlist-title">{t.title}</h2><p className="ch11-lead">{t.lead}</p><ul className="ch11-points">{t.points.map(([icon,h,d]:any)=><li key={h}><span><Icon name={icon} size={22}/></span><div><strong>{h}</strong><small>{d}</small></div></li>)}</ul></div>
-  {state==='done'?<div className="ch11-done" role="status"><strong>{t.done}</strong><span>{t.doneLead}</span>{openNow(new Date().toISOString().slice(0,10)).length>0&&<a className="ch11-next" href="#h15-open">{t.meanwhile} <Icon name="arrow" size={16}/></a>}<a className="ch11-next" href="https://cancha.expo.app">{t.appLink} <Icon name="arrow" size={16}/></a></div>:
+  {state==='done'?<div className="ch11-done" role="status"><strong>{t.done}</strong><span>{t.doneLead}</span>{openNow(localDay()).length>0&&<a className="ch11-next" href="#h15-open">{t.meanwhile} <Icon name="arrow" size={16}/></a>}<a className="ch11-next" href="https://cancha.expo.app">{t.appLink} <Icon name="arrow" size={16}/></a></div>:
   <form className="ch11-form" onSubmit={submit} noValidate>
    <label>{t.email}<input type="email" name="email" autoComplete="email" inputMode="email" required maxLength={254} value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
    <div className="ch11-row"><label>{t.area}<select name="area" value={form.area} onChange={e=>setForm({...form,area:e.target.value})}>{WL_AREAS.map(a=><option key={a} value={a}>{a}</option>)}<option value="Other">{t.other}</option></select></label>
@@ -273,7 +276,7 @@ export default function CanchaHome(){
    <div className="h15-head"><h2 id="h15-clubs">Clubs on Cancha</h2><a className="h15-all" href="/clubs">See all <Icon name="arrow" size={16}/></a></div>
    <div className="h15-row">{clubs.map((p:any)=><a key={p.id} href={p.href} aria-label={p.name}><span className="h15-crest"><img src={p.image} alt="" loading="lazy" decoding="async"/></span><b>{p.name}</b>{p.city&&<small>{p.city}</small>}</a>)}</div>
   </div></section>}
-  {(()=>{const list=openNow(new Date().toISOString().slice(0,10));return list.length>0&&<section className="h15-sec" aria-labelledby="h15-open" style={{paddingTop:0}}><div className="h15-w"><CanchaStyle css={openCss}/>
+  {(()=>{const list=openNow(localDay());return list.length>0&&<section className="h15-sec" aria-labelledby="h15-open" style={{paddingTop:0}}><div className="h15-w"><CanchaStyle css={openCss}/>
    <div className="h15-head"><h2 id="h15-open">Open right now</h2><a className="h15-all" href="#waitlist">Find me a team <Icon name="arrow" size={16}/></a></div>
    <p className="h15-sub">Real sign-ups and tryouts, checked by Cancha. Tap to go to the source.</p>
    <div className="h15-row h15-open">{list.map(o=><a key={o.url} href={o.url} target="_blank" rel="noopener"><small>{o.org}</small><b>{o.need}</b><span>{o.when} · {o.area}</span><em>{o.note}</em><i>Go to the source ↗</i></a>)}</div>
