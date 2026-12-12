@@ -92,7 +92,7 @@ export function matchesPlay(item:any,play:string){return play==='Recreational'?(
 export function categorySelected(f:any,category:any){return ['play','league','activity'].every(k=>(f[k]||'')===(category.patch[k]||''))}
 // Honest listing labels (owner plan, Nov 3): a club profile is not an opening, a field is not an organized game,
 // and a listing never reads as free or confirmed unless the source says so.
-export function listingStatus(item:any,today:string=new Date().toISOString().slice(0,10)){
+export function listingStatus(item:any,today:string=(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date())){ // local date, not UTC (Dec 12)
  if(!item||item.entity==='career')return null;
  if(item.entity==='profile')return item.kind==='Place'?{kind:'place',label:'Fields · check access'}:{kind:'profile',label:'Club profile'};
  const end=item.end||item.start;if(end&&end<today)return{kind:'ended',label:'Ended'};
